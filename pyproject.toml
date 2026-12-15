@@ -1,0 +1,22 @@
+[project]
+name = "agente-sql-vendas"
+version = "0.1.0"
+description = "Agente text-to-SQL de vendas: pergunta em português, SQL somente leitura, resposta com números e avaliação automática."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Leonardo Alves" }]
+dependencies = ["anthropic>=2.21"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["agente_sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

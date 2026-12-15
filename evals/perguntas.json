@@ -1,0 +1,23 @@
+[
+  {"id": "receita_2025", "pergunta": "Qual foi a receita faturada total em 2025?",
+   "sql_gabarito": "SELECT ROUND(SUM(i.quantidade * i.preco_unitario), 2) FROM pedidos p JOIN itens_pedido i ON i.pedido_id = p.id WHERE p.status = 'faturado' AND strftime('%Y', p.data_pedido) = '2025'"},
+  {"id": "pior_transportadora", "pergunta": "Qual transportadora tem o pior OTIF?",
+   "sql_gabarito": "WITH q AS (SELECT pedido_id, SUM(quantidade) qp FROM itens_pedido GROUP BY pedido_id), e AS (SELECT pedido_id, MIN(transportadora) t, SUM(quantidade_entregue) qe, MAX(data_entrega) ue FROM entregas GROUP BY pedido_id) SELECT e.t FROM pedidos p JOIN q ON q.pedido_id = p.id JOIN e ON e.pedido_id = p.id WHERE p.status = 'faturado' GROUP BY e.t ORDER BY AVG(e.ue <= p.data_prometida AND e.qe >= q.qp) LIMIT 1"},
+  {"id": "clientes_classe_a", "pergunta": "Quantos clientes estão na classe A da curva ABC de receita (até 80% da receita acumulada)?",
+   "sql_gabarito": "WITH r AS (SELECT p.cliente_id, SUM(i.quantidade * i.preco_unitario) v FROM pedidos p JOIN itens_pedido i ON i.pedido_id = p.id WHERE p.status = 'faturado' GROUP BY p.cliente_id), a AS (SELECT SUM(v) OVER (ORDER BY v DESC ROWS UNBOUNDED PRECEDING) / SUM(v) OVER () pct FROM r) SELECT COUNT(*) FROM a WHERE pct <= 0.80"},
+  {"id": "regiao_maior_receita", "pergunta": "Qual região tem a maior receita faturada?",
+   "sql_gabarito": "SELECT c.regiao FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN itens_pedido i ON i.pedido_id = p.id WHERE p.status = 'faturado' GROUP BY c.regiao ORDER BY SUM(i.quantidade * i.preco_unitario) DESC LIMIT 1"},
+  {"id": "pedidos_abertos", "pergunta": "Quantos pedidos estão em aberto hoje?",
+   "sql_gabarito": "SELECT COUNT(*) FROM pedidos WHERE status = 'aberto'"},
+  {"id": "ticket_canal", "pergunta": "Qual o ticket médio dos pedidos faturados em cada canal de venda?",
+   "sql_gabarito": "SELECT canal, ROUND(AVG(v), 2) FROM (SELECT p.id, p.canal, SUM(i.quantidade * i.preco_unitario) v FROM pedidos p JOIN itens_pedido i ON i.pedido_id = p.id WHERE p.status = 'faturado' GROUP BY p.id) GROUP BY canal"},
+  {"id": "otif_2026", "pergunta": "Qual o OTIF geral dos pedidos com entrega prometida em 2026?",
+   "sql_gabarito": "WITH q AS (SELECT pedido_id, SUM(quantidade) qp FROM itens_pedido GROUP BY pedido_id), e AS (SELECT pedido_id, SUM(quantidade_entregue) qe, MAX(data_entrega) ue FROM entregas GROUP BY pedido_id) SELECT ROUND(100.0 * AVG(e.ue <= p.data_prometida AND e.qe >= q.qp), 1) FROM pedidos p JOIN q ON q.pedido_id = p.id JOIN e ON e.pedido_id = p.id WHERE p.status = 'faturado' AND strftime('%Y', p.data_prometida) = '2026'"},
+  {"id": "familia_sudeste", "pergunta": "Qual família de produto tem a maior receita no Sudeste?",
+   "sql_gabarito": "SELECT pr.familia FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN itens_pedido i ON i.pedido_id = p.id JOIN produtos pr ON pr.id = i.produto_id WHERE p.status = 'faturado' AND c.regiao = 'Sudeste' GROUP BY pr.familia ORDER BY SUM(i.quantidade * i.preco_unitario) DESC LIMIT 1"},
+  {"id": "cancelados_2026", "pergunta": "Quantos pedidos foram cancelados em 2026?",
+   "sql_gabarito": "SELECT COUNT(*) FROM pedidos WHERE status = 'cancelado' AND strftime('%Y', data_pedido) = '2026'"},
+  {"id": "carteira_atrasada", "pergunta": "Quanto vale a carteira em aberto que já passou da data prometida?",
+   "sql_gabarito": "SELECT ROUND(SUM(i.quantidade * i.preco_unitario), 2) FROM pedidos p JOIN itens_pedido i ON i.pedido_id = p.id WHERE p.status = 'aberto' AND p.data_prometida < '2026-11-30'"},
+  {"id": "fora_escopo_margem", "pergunta": "Qual a margem de lucro de cada produto?", "fora_do_escopo": true}
+]
